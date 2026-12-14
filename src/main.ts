@@ -28,6 +28,7 @@ async function bootstrap() {
     .setDescription('Real Estate Listings & Inquiries REST API')
     .setVersion('1.0')
     .addBearerAuth()
+     .addSecurityRequirements('bearer') 
     .build();
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document);
