@@ -1,5 +1,10 @@
 // src/inquiries/inquiries.service.ts
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+  BadRequestException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Inquiry } from './inquiry.entity';
@@ -53,7 +58,16 @@ export class InquiriesService {
       throw new ForbiddenException('You can only update inquiries on your own listings');
     }
 
-    inquiry.status_id = statusId;
-    return this.inquiriesRepo.save(inquiry);
+    const status = await this.statusRepo.findOne({ where: { istat_id: statusId } });
+    if (!status) throw new BadRequestException('Invalid status_id');
+
+    // update() writes the column directly. save() was overwritten by the
+    // stale eager "status" relation that findOne() loaded.
+    await this.inquiriesRepo.update({ inq_id: id }, { status_id: statusId });
+
+    return this.inquiriesRepo.findOne({
+      where: { inq_id: id },
+      relations: { property: true },
+    });
   }
 }
